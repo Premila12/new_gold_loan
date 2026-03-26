@@ -41,6 +41,18 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<OtpValidateResponse> validateOtp(String sessionToken, String journeyId, String otp) {
     return remoteDataSource.validateOtp(sessionToken: sessionToken, journeyId: journeyId, otp: otp);
   }
+
+  // whatsapp init
+  @override
+  Future<WhatsappInitResponse> initWhatsapp(String journeyId, String identifyToken) {
+    return remoteDataSource.initWhatsapp(journeyId: journeyId, identifyToken: identifyToken);
+  }
+
+  // fetch user details
+  @override
+  Future<UserDetailsResponse> fetchUserDetails(String token) {
+    return remoteDataSource.fetchUserDetails(token: token);
+  }
 }
 
 

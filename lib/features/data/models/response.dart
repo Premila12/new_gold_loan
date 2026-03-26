@@ -55,16 +55,19 @@ class SessionFetchResponse {
 class UserIdentifyResponse {
   final String status;
   final String? identifyToken;
+  final String? whatsappBanking;
 
   UserIdentifyResponse({
     required this.status,
     this.identifyToken,
+    this.whatsappBanking,
   });
 
   factory UserIdentifyResponse.fromJson(Map<String, dynamic> json) {
     return UserIdentifyResponse(
       status: json['status'],
       identifyToken: json['identifyToken'],
+      whatsappBanking: json['whatsappBanking'],
     );
   }
 }
@@ -99,6 +102,58 @@ class OtpValidateResponse {
 
   factory OtpValidateResponse.fromJson(Map<String, dynamic> json) {
     return OtpValidateResponse(status: json['status']);
+  }
+}
+
+class WhatsappInitResponse {
+  final String status;
+  final String? sessionToken;
+  final int? expiresAt;
+
+  WhatsappInitResponse({
+    required this.status,
+    this.sessionToken,
+    this.expiresAt,
+  });
+
+  factory WhatsappInitResponse.fromJson(Map<String, dynamic> json) {
+    return WhatsappInitResponse(
+      status: json['status'],
+      sessionToken: json['sessionToken'],
+      expiresAt: json['expiresAt'],
+    );
+  }
+}
+
+class UserDetailsResponse {
+  final String status;
+  final int? customerId;
+  final String? name;
+  final String? phoneNumber;
+  final String? dob;
+  final String? pan;
+  final String? whatsappBanking;
+
+  UserDetailsResponse({
+    required this.status,
+    this.customerId,
+    this.name,
+    this.phoneNumber,
+    this.dob,
+    this.pan,
+    this.whatsappBanking,
+  });
+
+  factory UserDetailsResponse.fromJson(Map<String, dynamic> json) {
+    return UserDetailsResponse(
+      status: json['status'] ?? "",
+      customerId: json['customerId'],
+      name: json['name'],
+      phoneNumber: json['phoneNumber'],
+      dob: json['dob'],
+      pan: json['pan'],
+      whatsappBanking: json['whatsappBanking'],
+    );
   }
 }
 

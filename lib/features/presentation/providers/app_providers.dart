@@ -15,6 +15,14 @@ import '../../domain/usecases/otp_validate_usecase.dart';
 import 'auth_controller.dart';
 import 'qr_controller.dart';
 import 'otp_controller.dart';
+import '../../domain/usecases/whatsapp_init_usecase.dart';
+import 'whatsapp_controller.dart';
+import '../../domain/usecases/fetch_user_details_usecase.dart';
+import 'dashboard_controller.dart';
+
+/// 0. Navigation/Success State
+final qrAuthSuccessProvider = StateProvider<bool>((ref) => false);
+final qrAuthRejectedProvider = StateProvider<bool>((ref) => false);
 
 /// 1. Dio
 final dioProvider = Provider<Dio>((ref) {
@@ -68,9 +76,13 @@ final qrControllerProvider =
       (ref) => QrController(
         ref.read(generateQrUseCaseProvider),
         ref.read(sessionFetchUseCaseProvider),
+        ref, // Pass Ref instead of just nothing
       ),
     );
 
+// ----------------------------------------------------------------------
+// OTP Controller
+// ----------------------------------------------------------------------
 final otpControllerProvider =
     StateNotifierProvider<OtpController, OtpState>(
       (ref) => OtpController(
@@ -79,3 +91,30 @@ final otpControllerProvider =
         otpValidateUseCase: ref.read(otpValidateUseCaseProvider),
       ),
     );
+
+// ----------------------------------------------------------------------
+// WhatsApp
+// ----------------------------------------------------------------------
+final whatsappInitUseCaseProvider = Provider<WhatsappInitUseCase>((ref) {
+  return WhatsappInitUseCase(ref.read(authRepositoryProvider));
+});
+
+final whatsappControllerProvider =
+    StateNotifierProvider<WhatsappController, WhatsappState>(
+      (ref) => WhatsappController(
+        whatsappInitUseCase: ref.read(whatsappInitUseCaseProvider),
+        sessionFetchUseCase: ref.read(sessionFetchUseCaseProvider),
+      ),
+    );
+
+// ----------------------------------------------------------------------
+// Dashboard
+// ----------------------------------------------------------------------
+
+final fetchUserDetailsUseCaseProvider = Provider<FetchUserDetailsUseCase>((ref) {
+  return FetchUserDetailsUseCase(ref.read(authRepositoryProvider));
+});
+
+final dashboardControllerProvider = StateNotifierProvider<DashboardController, DashboardState>((ref) {
+  return DashboardController(ref.read(fetchUserDetailsUseCaseProvider));
+});

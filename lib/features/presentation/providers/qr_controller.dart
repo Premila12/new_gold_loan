@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/legacy.dart';
 import '../../domain/usecases/fetch_session_usecase.dart';
 import '../../domain/usecases/generate_qr_usecase.dart';
 import '../../data/models/response.dart';
+import 'app_providers.dart';
 
 class QrController extends StateNotifier<AsyncValue<GenerateQrResponse?>> {
   final GenerateQrUseCase generateQrUseCase;
   final SessionFetchUseCase sessionFetchUseCase;
+  final Ref ref;
 
   Timer? _pollingTimer;
   bool isAuthenticated = false;
@@ -15,11 +17,14 @@ class QrController extends StateNotifier<AsyncValue<GenerateQrResponse?>> {
   QrController(
     this.generateQrUseCase,
     this.sessionFetchUseCase,
+    this.ref,
   ) : super(const AsyncData(null));
 
   // Generate QR
   Future<void> generateQr(String journeyId) async {
+    if (isAuthenticated) return; // dont generate if already authenticated 
     try {
+      ref.read(qrAuthRejectedProvider.notifier).state = false;
       state = const AsyncLoading();
 
       final response = await generateQrUseCase.call(journeyId);
@@ -28,7 +33,7 @@ class QrController extends StateNotifier<AsyncValue<GenerateQrResponse?>> {
 
       state = AsyncData(response);
 
-      // Start polling AFTER QR is generated
+    
       _startPolling(
         qrId: response.qrId,
         journeyId: journeyId,
@@ -39,45 +44,58 @@ class QrController extends StateNotifier<AsyncValue<GenerateQrResponse?>> {
     }
   }
 
-  // POLLING FUNCTION
+
   void _startPolling({
     required String qrId,
     required String journeyId,
   }) {
+    if (isAuthenticated) return; // dont  polling if already authenticated
     print("Start polling...");
 
     _pollingTimer?.cancel();
 
-    _pollingTimer = Timer.periodic(const Duration(seconds: 3), (timer) async {
+    _pollingTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
+      if (isAuthenticated) {
+        timer.cancel();
+        return;
+      }
       try {
         final response =
             await sessionFetchUseCase.call(qrId, journeyId);
 
         print(" Status: ${response.status}");
 
-        /// WAITING
+ 
         if (response.status == "PENDING") {
           return;
         }
 
-        /// SUCCESS
+
         if (response.status == "APPROVED") {
           print(" LOGIN SUCCESS: ${response.token}");
 
           timer.cancel();
+          _pollingTimer?.cancel(); 
 
-          // You can trigger navigation later
+          isAuthenticated = true;
+       
+          ref.read(qrAuthSuccessProvider.notifier).state = true;
+          
+      
+          state = AsyncData(state.value); 
           return;
         }
 
-        //REJECTED
+    
         if (response.status == "REJECTED") {
           print(" Login Rejected");
           timer.cancel();
+          _pollingTimer?.cancel();
+          ref.read(qrAuthRejectedProvider.notifier).state = true;
           return;
         }
 
-        /// EXPIRED
+     
         if (response.status == "EXPIRED") {
           print("QR Expired");
           timer.cancel();
@@ -85,6 +103,10 @@ class QrController extends StateNotifier<AsyncValue<GenerateQrResponse?>> {
         }
       } catch (e) {
         print("POLLING ERROR: $e");
+      
+        if (isAuthenticated) {
+          timer.cancel();
+        }
       }
     });
   }

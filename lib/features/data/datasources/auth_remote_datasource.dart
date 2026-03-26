@@ -25,7 +25,7 @@ class AuthRemoteDataSource {
   Future<GenerateQrResponse> generateQr({
   required String journeyId,
 }) async {
-  print("📡 Calling QR GENERATE API...");
+  print("Calling QR GENERATE API...");
 
   final response = await dio.post(
     ApiEndpoints.qrGenerate,
@@ -36,7 +36,7 @@ class AuthRemoteDataSource {
     },
   );
 
-  print("🔵 QR RESPONSE: ${response.data}");
+  print("QR RESPONSE: ${response.data}");
 
   return GenerateQrResponse.fromJson(response.data);
 }
@@ -45,7 +45,7 @@ class AuthRemoteDataSource {
   required String authId,
   required String journeyId,
 }) async {
-  print("📡 Polling session...");
+  print("Polling session...");
 
   final response = await dio.post(
     ApiEndpoints.sessionFetch,
@@ -55,7 +55,7 @@ class AuthRemoteDataSource {
     },
   );
 
-  print("🔵 SESSION RESPONSE: ${response.data}");
+  print("SESSION RESPONSE: ${response.data}");
 
   return SessionFetchResponse.fromJson(response.data);
 }
@@ -66,18 +66,26 @@ class AuthRemoteDataSource {
     required String pan,
     required String dob,
   }) async {
-    print("📡 Calling USER IDENTIFY API...");
+    print("Calling USER IDENTIFY API...");
+
+    final Map<String, dynamic> requestData = {
+      "phoneNumber": phoneNumber,
+    };
+
+    if (pan.isNotEmpty) {
+      requestData["pan"] = pan;
+    }
+    
+    if (dob.isNotEmpty) {
+      requestData["dob"] = dob;
+    }
 
     final response = await dio.post(
       ApiEndpoints.userIdentify,
-      data: {
-        "phoneNumber": phoneNumber,
-        "pan": pan,
-        "dob": dob,
-      },
+      data: requestData,
     );
 
-    print("🔵 IDENTIFY RESPONSE: ${response.data}");
+    print("IDENTIFY RESPONSE: ${response.data}");
 
     return UserIdentifyResponse.fromJson(response.data);
   }
@@ -97,7 +105,7 @@ class AuthRemoteDataSource {
       },
     );
 
-    print("🔵 OTP INIT RESPONSE: ${response.data}");
+    print("OTP INIT RESPONSE: ${response.data}");
 
     return OtpInitResponse.fromJson(response.data);
   }
@@ -108,7 +116,7 @@ class AuthRemoteDataSource {
     required String journeyId,
     required String otp,
   }) async {
-    print("📡 Calling OTP VALIDATE API...");
+    print("Calling OTP VALIDATE API...");
 
     final response = await dio.post(
       ApiEndpoints.otpValidate,
@@ -119,9 +127,46 @@ class AuthRemoteDataSource {
       },
     );
 
-    print("🔵 OTP VALIDATE RESPONSE: ${response.data}");
+    print(" OTP VALIDATE RESPONSE: ${response.data}");
 
     return OtpValidateResponse.fromJson(response.data);
+  }
+
+  // WhatsApp Init
+  Future<WhatsappInitResponse> initWhatsapp({
+    required String journeyId,
+    required String identifyToken,
+  }) async {
+    print("Calling WHATSAPP INIT API...");
+
+    final response = await dio.post(
+      '/api/v1/auth/whatsapp/init',
+      data: {
+        "journeyId": journeyId,
+        "identifyToken": identifyToken,
+      },
+    );
+
+    print("WHATSAPP INIT RESPONSE: ${response.data}");
+
+    return WhatsappInitResponse.fromJson(response.data);
+  }
+
+  // Fetch User Details
+  Future<UserDetailsResponse> fetchUserDetails({required String token}) async {
+    print("Calling USER DETAILS FETCH API...");
+
+    final response = await dio.post(
+      '/api/v1/user/details/fetch',
+      options: Options(
+        headers: {
+          "Authorization": "Bearer $token",
+        },
+      ),
+    );
+
+    print("USER DETAILS RESPONSE: ${response.data}");
+    return UserDetailsResponse.fromJson(response.data);
   }
 }
 
@@ -145,28 +190,4 @@ class AuthRemoteDataSource {
 
 
 
-//   //qrgenerates
-//   Future<QrResponse> generateQr(String token) async {
-//     final response = await dio.post(
-//       ApiEndpoints.qrGenerate,
-//       options: Options(
-//         headers: {
-//           "Authorization": "Bearer $token",
-//           "User-Agent": "system-user",
-//         },
-//       ),
-//     );
 
-//     return QrResponse.fromJson(response.data);
-//   }
-
-//   //session
-//   Future<SessionResponse> fetchSession(String token, String qrId) async {
-//     final response = await dio.get(
-//       "/api/v1/auth/session/fetch/$qrId",
-//       options: Options(headers: {"Authorization": "Bearer $token"}),
-//     );
-
-//     return SessionResponse.fromJson(response.data);
-//   }
-// }

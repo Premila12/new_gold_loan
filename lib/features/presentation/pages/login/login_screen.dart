@@ -4,6 +4,7 @@ import '../../../../utils/responsive.dart';
 import '../../providers/app_providers.dart';
 import './left_panel/left_panel.dart';
 import './right_panel/right_form.dart';
+import './welcome_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -29,6 +30,14 @@ void initState() {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(qrAuthSuccessProvider, (previous, next) {
+      if (next == true) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+        );
+      }
+    });
+
     final isDesktop = Responsive.isDesktop(context);
     final isTablet = Responsive.isTablet(context);
     final horizontalPadding = isDesktop ? 60.0 : 20.0;

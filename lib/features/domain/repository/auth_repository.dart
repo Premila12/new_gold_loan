@@ -13,6 +13,10 @@ abstract class AuthRepository {
   Future<OtpInitResponse> initOtp(String journeyId, String identifyToken);
   // otp validate
   Future<OtpValidateResponse> validateOtp(String sessionToken, String journeyId, String otp);
+  // whatsapp init
+  Future<WhatsappInitResponse> initWhatsapp(String journeyId, String identifyToken);
+  // fetch user details
+  Future<UserDetailsResponse> fetchUserDetails(String token);
 }
 
 
