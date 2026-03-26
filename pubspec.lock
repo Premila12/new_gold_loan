@@ -116,7 +116,7 @@ packages:
   design_kit:
     dependency: "direct main"
     description:
-      path: "../design_kit"
+      path: "../../design_kit"
       relative: true
     source: path
     version: "1.0.0+1"
